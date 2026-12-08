@@ -200,6 +200,35 @@ For use from Python, put `tools/` on `sys.path` and call `from eval import evalu
 For large shot counts, the `tools/eval.py` flags `--batch-shots` and `--jobs` split the
 evaluation into shards.
 
+## Packaged KMX
+
+`parse_kmx` reads a kickmix text circuit (`.kmx`). `Builder` and
+`bennett.Tape.reverse` still replay only a tape this package recorded. A
+packaged file is a separate surface: one statement per line, `CSWAP` kept as
+one statement, and `if bN` / `PUSH_CONDITION` left as classical conditions.
+
+`live_occupancy` reports HMR-closed live intervals. A wire is live from its
+first use until `HMR` resets it, and an `APPEND_TO_REGISTER` input is live
+from the first line. A phase gate keeps a wire live under this rule, so the
+peak is an over-approx of computational-basis occupancy.
+
+`writer_cone(circuit, target, until_line=None)` names the ops that have to be
+reversed to return one wire to its value at the start of the window.
+`until_line` is a 1-based file line and is inclusive. The cone closes under
+quantum controls and under every qubit a `SWAP` or `CSWAP` writes. `HMR` is
+an X-basis reset: the outcome bit does not restore the pre-measure value, so
+a cone that contains `HMR` or a classical condition is not basis-reversible.
+Replaying the cone is not a submitted score. The official verifier remains
+the score authority.
+
+```python
+from uncompute import live_occupancy, parse_kmx, writer_cone
+
+circuit = parse_kmx(path.read_text(encoding="utf-8"))
+print(live_occupancy(circuit).peak, live_occupancy(circuit).peak_line)
+print(writer_cone(circuit, 31, until_line=367).summary())
+```
+
 ## Stream format
 
 The `uncompute/ops.py` module docstring specifies the op stream: its segments and its op records.
