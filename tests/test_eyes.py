@@ -53,7 +53,7 @@ def _clears(text, target, inputs):
 
 
 def test_swap_partner_is_required():
-    text = "\n".join(["X q1", "SWAP q0 q1", "X q0"])
+    text = "X q1\nSWAP q0 q1\nX q0"
     circuit = parse_kmx(text)
     cone = writer_cone(circuit, 1)
     assert [op.text for op in cone.control_only_ops] == ["X q1", "SWAP q0 q1"]
@@ -70,7 +70,7 @@ def test_swap_partner_is_required():
 
 
 def test_later_control_write_joins_the_cone():
-    text = "\n".join(["X q1", "CX q0 q1", "X q0"])
+    text = "X q1\nCX q0 q1\nX q0"
     cone = writer_cone(parse_kmx(text), 1)
     assert [op.kind for op in cone.ops] == ["X", "CX", "X"]
     assert cone.needed == (0, 1)
@@ -79,19 +79,17 @@ def test_later_control_write_joins_the_cone():
 
 
 def test_hmr_and_outcome_condition_block_reversal():
-    text = "\n".join(
-        [
-            "APPEND_TO_REGISTER q0 r0",
-            "APPEND_TO_REGISTER q1 r0",
-            "X q2",
-            "CX q0 q2",
-            "CCX q0 q1 q3",
-            "HMR q2 b0",
-            "PUSH_CONDITION if b0",
-            "CX q3 q4",
-            "POP_CONDITION",
-            "X q0",
-        ]
+    text = (
+        "APPEND_TO_REGISTER q0 r0\n"
+        "APPEND_TO_REGISTER q1 r0\n"
+        "X q2\n"
+        "CX q0 q2\n"
+        "CCX q0 q1 q3\n"
+        "HMR q2 b0\n"
+        "PUSH_CONDITION if b0\n"
+        "CX q3 q4\n"
+        "POP_CONDITION\n"
+        "X q0"
     )
     circuit = parse_kmx(text)
     occ = live_occupancy(circuit)
