@@ -7,6 +7,15 @@ The ``uncompute.ops`` docstring specifies the op-stream format.
 """
 
 from .builder import Builder
+from .eyes import (
+    KmxCircuit,
+    KmxOp,
+    Occupancy,
+    WriterCone,
+    live_occupancy,
+    parse_kmx,
+    writer_cone,
+)
 from .ops import NO_OUT, NO_QUBIT, NO_REG, OpKind
 from .sim import CleanlinessError, SimStats, Simulator
 
@@ -16,7 +25,14 @@ __all__ = [
     "NO_REG",
     "Builder",
     "CleanlinessError",
+    "KmxCircuit",
+    "KmxOp",
+    "Occupancy",
     "OpKind",
     "SimStats",
     "Simulator",
+    "WriterCone",
+    "live_occupancy",
+    "parse_kmx",
+    "writer_cone",
 ]
